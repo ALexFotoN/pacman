@@ -8,15 +8,16 @@ public class Nastroika : MonoBehaviour
     [SerializeField] private Scrollbar _scrollBar;
     [SerializeField] private Scrollbar _scroolBarVoice;
 
-    public static float Zvuk;
-    public static float ZvukVoice;
+    private void Start()
+    {
+        _scrollBar.value = PlayerPrefs.GetFloat("_Music", 1);
+        _scroolBarVoice.value = PlayerPrefs.GetFloat("_Voice", 1);
+    }
 
     public void ZvukIzmen()
     {
-        Zvuk = _scrollBar.value;
-        ZvukVoice = _scroolBarVoice.value;
+        PlayerPrefs.SetFloat("_Music", _scrollBar.value);
+        PlayerPrefs.SetFloat("_Voice", _scroolBarVoice.value);
+        PlayerPrefs.Save();
     }
-
-
-
 }

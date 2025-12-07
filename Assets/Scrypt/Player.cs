@@ -10,6 +10,7 @@ public class Player : MonoBehaviour
 
     [SerializeField] private UIMANAGER _uiManager;
 
+    [SerializeField] private AudioSource _musicSource;
     private AudioSource _audioSource;
 
     private bool _immortal = true;
@@ -23,6 +24,8 @@ public class Player : MonoBehaviour
     private void Awake()
     {
         _audioSource = GetComponent<AudioSource>();
+        _audioSource.volume = PlayerPrefs.GetFloat("_Voice");
+        _musicSource.volume = PlayerPrefs.GetFloat("_Music");
     }
 
     private void Update()
@@ -48,6 +51,7 @@ public class Player : MonoBehaviour
             x = 1;
             y = 0;
         }
+
         transform.position += new Vector3(x, y, 0) * _speed * Time.deltaTime;
 
     }
@@ -64,29 +68,27 @@ public class Player : MonoBehaviour
             _immortal = false;
             _live -= 1;
             _textLive.text = _live.ToString();
-            _audioSource.Play();
-            _audioSource.volume = Nastroika.ZvukVoice;
+            _audioSource.Play(); 
+            
             if (_live <= 0)
             {
                 _uiManager.NewSlide(0);
                 Destroy(gameObject);
             }
+
             Invoke(nameof(OnImortal),3);
         }
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.gameObject.GetComponent<Ochko>())
+        _ochko++;
+        _textOchko.text = _ochko.ToString();
+        if (_ochko >= 128)
         {
-            _ochko += collision.gameObject.GetComponent<Ochko>().Ochkos;
-            _textOchko.text = _ochko.ToString();
-            if (_ochko >= 128)
-            {
-                _uiManager.NewSlide(1);
-                Time.timeScale = 0;
-            }
-            Destroy(collision.gameObject);
+            _uiManager.NewSlide(1);
+            Time.timeScale = 0;
         }
+        Destroy(collision.gameObject);
     }
 }

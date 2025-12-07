@@ -4,44 +4,54 @@ using UnityEngine;
 
 public class Enemy : MonoBehaviour
 {
-    private int x;
-    private int y;
-
     [SerializeField] private float _speed;
-
-    private int _napravl = 0;
-
-    private int[] _raz = { 0, 90, 180, 270 };
+    private Vector3 _moveDirection;
 
     private void Start()
     {
-        transform.Rotate(0,0, _raz[Random.Range(0,_raz.Length)]);
+        ChangeDirection();
     }
 
     private void Update()
     {
-        transform.Translate(new Vector3(_speed * Time.deltaTime, 0, 0));
-        RaycastHit2D hit = Physics2D.Raycast(transform.position, transform.right, 1, LayerMask.GetMask("sss"));
-
-       
-
-        if (hit.collider == null)
-        {
-            return;
-        }
-        Debug.Log(hit.collider.gameObject);
-        if (hit.collider.gameObject.GetComponent<Player>() == false && hit.collider.gameObject.GetComponent<Ochko>() == false && hit.collider.gameObject != gameObject)
-        {
-            transform.Rotate(0, 0, 90);
-        }
+        transform.position += _moveDirection * _speed * Time.deltaTime;
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        _napravl++;
-        if (_napravl > 3)
+        ChangeDirection();
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        ChangeDirection();
+    }
+
+    private void ChangeDirection()
+    {
+        _moveDirection = Vector3.zero;
+
+        if (Random.value > 0.5f)
         {
-            _napravl = 0;
+            if(Random.value > 0.5f)
+            {
+                _moveDirection.x = -1;
+            }
+            else
+            {
+                _moveDirection.x = 1;
+            }
+        }
+        else
+        {
+            if (Random.value > 0.5f)
+            {
+                _moveDirection.y = -1;
+            }
+            else
+            {
+                _moveDirection.y = 1;
+            }
         }
     }
 }
